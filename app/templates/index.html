@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ app_name }}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">MVP</p>
+      <h1>多 Agent 协同运营自动化系统</h1>
+      <p class="subtitle">提交一个运营目标，系统自动完成任务拆解、用户分析、内容生成、指标设计、执行 SOP 与质检报告。</p>
+    </div>
+    <a class="button secondary" href="/health" target="_blank">健康检查</a>
+  </header>
+
+  <main class="layout">
+    <section class="card form-card">
+      <div class="card-head">
+        <h2>创建运营任务</h2>
+        <span class="badge">自动启动工作流</span>
+      </div>
+      <form method="post" action="/tasks" class="task-form">
+        <label>
+          任务标题
+          <input name="title" required maxlength="120" placeholder="例：新用户 7 日激活运营" />
+        </label>
+        <label>
+          运营目标
+          <textarea name="objective" required rows="5" placeholder="例：提升新注册用户 7 日内首次关键行为完成率，并沉淀可复用的私域触达 SOP。"></textarea>
+        </label>
+        <label>
+          目标人群
+          <input name="target_audience" placeholder="例：近 7 天注册但未完成关键行为的新用户" />
+        </label>
+        <label>
+          渠道
+          <input name="channel" placeholder="例：企业微信、邮件、站内信、短信" />
+        </label>
+        <label>
+          优先级
+          <select name="priority">
+            <option value="medium">medium</option>
+            <option value="high">high</option>
+            <option value="low">low</option>
+          </select>
+        </label>
+        <button class="button primary" type="submit">创建并运行</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Agent 团队</h2>
+        <span class="badge">{{ agents|length }} 个角色</span>
+      </div>
+      <div class="agent-grid">
+        {% for agent in agents %}
+        <article class="agent-item">
+          <h3>{{ agent.name }}</h3>
+          <p class="role">{{ agent.role }}</p>
+          <p>{{ agent.description }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <main class="layout bottom-layout">
+    <section class="card">
+      <div class="card-head">
+        <h2>最近运行</h2>
+      </div>
+      {% if runs %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>任务</th><th>状态</th><th>当前步骤</th><th>创建时间</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for run in runs %}
+            <tr>
+              <td>#{{ run.id }}</td>
+              <td>{{ run.task_title }}</td>
+              <td><span class="status {{ run.status }}">{{ run.status }}</span></td>
+              <td>{{ run.current_step or '-' }}</td>
+              <td>{{ run.created_at }}</td>
+              <td><a href="/runs/{{ run.id }}">查看</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="muted">暂无运行记录。</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>任务列表</h2>
+      </div>
+      {% if tasks %}
+      <div class="task-list">
+        {% for task in tasks %}
+        <article class="task-item">
+          <div>
+            <h3>{{ task.title }}</h3>
+            <p>{{ task.objective }}</p>
+          </div>
+          <span class="status {{ task.status }}">{{ task.status }}</span>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">还没有任务，先创建一个。</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

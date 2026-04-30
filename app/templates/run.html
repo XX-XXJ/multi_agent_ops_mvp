@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Run #{{ run.id }} - {{ app_name }}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  {% if run.status in ['queued', 'running'] %}<meta http-equiv="refresh" content="3">{% endif %}
+</head>
+<body>
+  <header class="topbar compact">
+    <div>
+      <a class="back" href="/">← 返回首页</a>
+      <p class="eyebrow">Run #{{ run.id }}</p>
+      <h1>{{ task.title }}</h1>
+      <p class="subtitle">{{ task.objective }}</p>
+    </div>
+    <div class="actions">
+      <span class="status {{ run.status }}">{{ run.status }}</span>
+      <a class="button secondary" href="/exports/{{ run.id }}/markdown">导出 Markdown</a>
+      <form method="post" action="/runs/{{ run.id }}/rerun">
+        <button class="button primary" type="submit">重新运行</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="layout run-layout">
+    <section class="card">
+      <div class="card-head">
+        <h2>运行状态</h2>
+        <span class="badge">{{ run.current_step or '等待中' }}</span>
+      </div>
+      <p>{{ run.summary or '暂无摘要' }}</p>
+      <dl class="meta-grid">
+        <div><dt>创建时间</dt><dd>{{ run.created_at }}</dd></div>
+        <div><dt>开始时间</dt><dd>{{ run.started_at or '-' }}</dd></div>
+        <div><dt>结束时间</dt><dd>{{ run.finished_at or '-' }}</dd></div>
+        <div><dt>渠道</dt><dd>{{ task.channel or '未指定' }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Agent 日志</h2>
+        <span class="badge">{{ logs|length }} 条</span>
+      </div>
+      {% if logs %}
+      <div class="timeline">
+        {% for log in logs %}
+        <article class="timeline-item">
+          <div class="timeline-dot {{ log.status }}"></div>
+          <div>
+            <h3>{{ log.agent_name }} <span class="status {{ log.status }}">{{ log.status }}</span></h3>
+            <p class="muted">耗时：{{ log.duration_ms }} ms｜开始：{{ log.started_at }}｜结束：{{ log.finished_at or '-' }}</p>
+            {% if log.output %}<pre>{{ log.output }}</pre>{% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">Agent 正在排队或初始化。</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <main class="layout artifacts-layout">
+    <section class="card full-width">
+      <div class="card-head">
+        <h2>交付物</h2>
+        <span class="badge">{{ artifacts|length }} 个文件</span>
+      </div>
+      {% if artifacts %}
+      <div class="artifact-grid">
+        {% for item in artifacts %}
+        <article class="artifact-item">
+          <h3>{{ item.name }}</h3>
+          <p class="muted">{{ item.created_at }}</p>
+          <pre>{{ item.content }}</pre>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">暂无交付物，工作流完成后会自动显示。</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

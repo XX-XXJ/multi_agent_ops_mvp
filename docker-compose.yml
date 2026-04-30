@@ -1,0 +1,9 @@
+services:
+  multi-agent-ops:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - OPS_DB_PATH=/app/data/ops.db
